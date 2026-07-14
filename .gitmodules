@@ -1,0 +1,3 @@
+[submodule "slk-tui"]
+	path = slk-tui
+	url = https://github.com/spivanatalie64/SLK-TUI.git

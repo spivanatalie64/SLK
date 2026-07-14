@@ -6,6 +6,7 @@ KERNEL_VERSION="7.1.3"
 CONFIG_FILE="config-${KERNEL_VERSION}"
 NUM_CORES=$(nproc)
 BUILD_DIR="/usr/src/linux-${KERNEL_VERSION}-slk"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -38,14 +39,19 @@ esac
 
 # ── TUI shortcut ──────────────────────────────────────────────────────────
 if [ "${TUI_MODE:-0}" = "1" ]; then
-    if [ -d "slk-tui" ]; then
-        exec ./slk-tui/bin/slk-tui.sh "$CONFIG_FILE"
+    if [ -f "${SCRIPT_DIR}/slk-tui/bin/slk-tui.sh" ]; then
+        exec "${SCRIPT_DIR}/slk-tui/bin/slk-tui.sh" "${SCRIPT_DIR}/${CONFIG_FILE}"
     else
-        msg "SLK-TUI not found. Cloning..."
-        git clone --depth 1 https://github.com/spivanatalie64/SLK-TUI.git slk-tui
-        exec ./slk-tui/bin/slk-tui.sh "$CONFIG_FILE"
+        msg "Initializing TUI submodule..."
+        cd "${SCRIPT_DIR}" && git submodule update --init 2>/dev/null
+        if [ ! -f "${SCRIPT_DIR}/slk-tui/bin/slk-tui.sh" ]; then
+            msg "SLK-TUI not found as submodule. Cloning directly..."
+            git clone --depth 1 https://github.com/spivanatalie64/SLK-TUI.git "${SCRIPT_DIR}/slk-tui"
+        fi
+        exec "${SCRIPT_DIR}/slk-tui/bin/slk-tui.sh" "${SCRIPT_DIR}/${CONFIG_FILE}"
     fi
 fi
+        
 
 # ── Clean mode ────────────────────────────────────────────────────────────
 if [ "${CLEAN_MODE:-0}" = "1" ]; then
